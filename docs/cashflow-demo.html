@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>示例公司（DEMO）· 现金流量表</title>
+<style>
+:root{--ink:#16202e;--ink2:#4d5b6b;--ink3:#5f6a77;--line:#e3e7ec;--line2:#cfd6de;--card:#fff;--bg:#f6f5f2;--up:#b8422f;--dn:#1f6b52}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif;font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px calc(26px + env(safe-area-inset-bottom))}
+h1{font-size:20px;margin:0 0 3px}
+.sub{color:var(--ink2);font-size:12.5px;margin:0 0 14px;max-width:820px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-bottom:12px}
+.tl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tl .q{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;min-width:104px}
+.tl .qd{font-size:12px;color:var(--ink3)}
+.play{border:1px solid var(--line2);background:#fff;border-radius:999px;height:34px;padding:0 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.play.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.track{flex:1 1 300px;min-width:200px;display:flex;flex-direction:column;gap:4px}
+input[type=range]{width:100%;accent-color:#1b4f8a}
+.ticks{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink3)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;font-family:inherit;font-size:13px;font-weight:600;color:var(--ink2);padding:0 13px;min-height:32px;cursor:pointer}
+.seg button.on{background:var(--ink);color:#fff}
+.blk{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px 8px;margin-bottom:12px}
+.bh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.bh .t{font-size:15px;font-weight:800}
+.bh .n{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.bh .d{font-size:12px;color:var(--ink3)}
+.chartwrap{overflow:hidden}
+svg{width:100%;height:auto;display:block}
+.body{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;align-items:start}
+.trendwrap{overflow:hidden}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
+.row .chip{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:7px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+td.l{display:flex;align-items:center}
+th,td{padding:5px 8px;border-bottom:1px solid #eef1f4;text-align:right;font-variant-numeric:tabular-nums}
+th{color:var(--ink3);font-weight:600;font-size:11.5px}
+td.l,th.l{text-align:left}
+tr.sum td{font-weight:700;border-top:1px solid var(--line2)}
+.note{font-size:12px;color:var(--ink3);margin-top:10px;line-height:1.75;border-top:1px solid var(--line);padding-top:9px}
+@media (max-width:900px){.chartwrap{overflow-x:auto}.chartwrap svg{min-width:900px}.two{grid-template-columns:1fr}}
+</style></head><body>
+<div class="wrap">
+  <h1>示例公司（DEMO）· 现金流量表</h1>
+  <p class="sub">三类活动各自一张表：蓝条＝现金流入、红条＝现金流出，两条从同一个左端起点（−总流出）画起，重叠区即相互抵消，0 刻度右侧露出的才是净额。单位：亿元，单季口径。</p>
+
+  <div class="panel"><div class="tl">
+    <div><div class="q" id="q">—</div><div class="qd" id="qd">单季</div></div>
+    <button class="play" id="play">▶ 播放</button>
+    <div class="track">
+      <input type="range" id="sl" min="0" max="7" step="1" value="7">
+      <div class="ticks" id="ticks"></div>
+    </div>
+    <div class="seg"><button id="scA" class="on">自适应</button><button id="scU">统一标尺</button></div>
+  </div></div>
+
+  <div id="blocks"></div>
+
+  <div class="note" id="note"></div>
+</div>
+<script>
+var D={"quarters": ["2025Q1", "2025Q2", "2025Q3", "2025Q4", "2026Q1", "2026Q2"], "data": {"2025Q1": {"op": {"ins": [{"n": "销售商品、提供劳务收到的现金", "v": 41000}, {"n": "其他经营流入", "v": 1200}], "outs": [{"n": "购买商品、接受劳务支付的现金", "v": 30000}, {"n": "支付给职工", "v": 4200}, {"n": "支付税费", "v": 900}, {"n": "其他经营流出", "v": 1400}], "inT": 42200, "outT": 36500, "net": 5700}, "iv": {"ins": [{"n": "收回投资收到的现金", "v": 800}], "outs": [{"n": "购建长期资产", "v": 5200}, {"n": "投资支付现金", "v": 300}], "inT": 800, "outT": 5500, "net": -4700}, "fi": {"ins": [{"n": "取得借款", "v": 6000}], "outs": [{"n": "偿还债务", "v": 4000}, {"n": "分配股利利息", "v": 700}], "inT": 6000, "outT": 4700, "net": 1300}}, "2025Q2": {"op": {"ins": [{"n": "销售商品、提供劳务收到的现金", "v": 45500}, {"n": "其他经营流入", "v": 900}], "outs": [{"n": "购买商品、接受劳务支付的现金", "v": 32000}, {"n": "支付给职工", "v": 4400}, {"n": "支付税费", "v": 1100}, {"n": "其他经营流出", "v": 1300}], "inT": 46400, "outT": 38800, "net": 7600}, "iv": {"ins": [{"n": "收回投资收到的现金", "v": 300}], "outs": [{"n": "购建长期资产", "v": 6100}], "inT": 300, "outT": 6100, "net": -5800}, "fi": {"ins": [{"n": "取得借款", "v": 3000}], "outs": [{"n": "偿还债务", "v": 4500}, {"n": "分配股利利息", "v": 1500}], "inT": 3000, "outT": 6000, "net": -3000}}, "2025Q3": {"op": {"ins": [{"n": "销售商品、提供劳务收到的现金", "v": 48000}, {"n": "其他经营流入", "v": 1100}], "outs": [{"n": "购买商品、接受劳务支付的现金", "v": 34000}, {"n": "支付给职工", "v": 4600}, {"n": "支付税费", "v": 1200}, {"n": "其他经营流出", "v": 1500}], "inT": 49100, "outT": 41300, "net": 7800}, "iv": {"ins": [{"n": "收回投资收到的现金", "v": 1200}], "outs": [{"n": "购建长期资产", "v": 4800}], "inT": 1200, "outT": 4800, "net": -3600}, "fi": {"ins": [{"n": "取得借款", "v": 2000}], "outs": [{"n": "偿还债务", "v": 3000}, {"n": "分配股利利息", "v": 600}], "inT": 2000, "outT": 3600, "net": -1600}}, "2025Q4": {"op": {"ins": [{"n": "销售商品、提供劳务收到的现金", "v": 52000}, {"n": "其他经营流入", "v": 1500}], "outs": [{"n": "购买商品、接受劳务支付的现金", "v": 37000}, {"n": "支付给职工", "v": 5200}, {"n": "支付税费", "v": 1400}, {"n": "其他经营流出", "v": 1600}], "inT": 53500, "outT": 45200, "net": 8300}, "iv": {"ins": [{"n": "收回投资收到的现金", "v": 2600}], "outs": [{"n": "购建长期资产", "v": 7200}, {"n": "投资支付现金", "v": 900}], "inT": 2600, "outT": 8100, "net": -5500}, "fi": {"ins": [{"n": "取得借款", "v": 8000}], "outs": [{"n": "偿还债务", "v": 6000}, {"n": "分配股利利息", "v": 900}], "inT": 8000, "outT": 6900, "net": 1100}}, "2026Q1": {"op": {"ins": [{"n": "销售商品、提供劳务收到的现金", "v": 44000}, {"n": "其他经营流入", "v": 800}], "outs": [{"n": "购买商品、接受劳务支付的现金", "v": 31000}, {"n": "支付给职工", "v": 4700}, {"n": "支付税费", "v": 1000}, {"n": "其他经营流出", "v": 1200}], "inT": 44800, "outT": 37900, "net": 6900}, "iv": {"ins": [{"n": "收回投资收到的现金", "v": 600}], "outs": [{"n": "购建长期资产", "v": 5400}], "inT": 600, "outT": 5400, "net": -4800}, "fi": {"ins": [{"n": "取得借款", "v": 5000}], "outs": [{"n": "偿还债务", "v": 3800}, {"n": "分配股利利息", "v": 800}], "inT": 5000, "outT": 4600, "net": 400}}, "2026Q2": {"op": {"ins": [{"n": "销售商品、提供劳务收到的现金", "v": 49000}, {"n": "其他经营流入", "v": 1000}], "outs": [{"n": "购买商品、接受劳务支付的现金", "v": 35000}, {"n": "支付给职工", "v": 4900}, {"n": "支付税费", "v": 1300}, {"n": "其他经营流出", "v": 1400}], "inT": 50000, "outT": 42600, "net": 7400}, "iv": {"ins": [{"n": "收回投资收到的现金", "v": 1500}], "outs": [{"n": "购建长期资产", "v": 6600}], "inT": 1500, "outT": 6600, "net": -5100}, "fi": {"ins": [{"n": "取得借款", "v": 4000}], "outs": [{"n": "偿还债务", "v": 5200}, {"n": "分配股利利息", "v": 1100}], "inT": 4000, "outT": 6300, "net": -2300}}}};
+var NS="http://www.w3.org/2000/svg";
+function add(p,tag,a,t){var n=document.createElementNS(NS,tag);if(a){for(var k in a){n.setAttribute(k,a[k]);}}if(t!=null){n.textContent=t;}p.appendChild(n);return n;}
+var QQ=D.quarters.slice().reverse();
+var QI=QQ.length-1, UNI=false, timer=null;
+var ACTS=[["op","经营活动","#1b4f8a"],["iv","投资活动","#1f6b52"],["fi","筹资活动","#8a5a12"]];
+var CIN={op:["#1b4f8a","#2f6fd0","#4e96d6","#7fb3e6"],iv:["#1f6b52","#2f8f6a","#4fb08a","#8fd0b2"],fi:["#8a5a12","#b0741d","#d19a3f","#e6c07a"]};
+var COUT={op:["#b8422f","#cf6a4f","#e2907a","#f0c0a8"],iv:["#9c3325","#c1503c","#dd7f6a","#f0b3a3"],fi:["#7a2418","#a03a2a","#c4624e","#e1a08c"]};
+var GMAX=0;
+QQ.forEach(function(q){ACTS.forEach(function(a){var r=D.data[q][a[0]];GMAX=Math.max(GMAX,r.inT/10000,r.outT/10000);});});
+
+function fmt(v){return (v/10000).toFixed(2);}
+function bar(host,q,act,color){
+  var r=D.data[q][act];
+  var ins=r.ins.map(function(x){return [x.n,x.v/10000];});
+  var outs=r.outs.map(function(x){return [x.n,x.v/10000];});
+  var inT=r.inT/10000,outT=r.outT/10000,net=r.net/10000;
+  var W=1060,L=54,R=1010,TOP=64;
+  var span=UNI?Math.max(GMAX*2.4,inT+outT*1.12):(Math.max(inT,Math.max(net,0))+outT*1.12);
+  var X=function(v){return L+(v+outT)/span*(R-L);};
+  var svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 "+W+" 200");host.appendChild(svg);
+  // 抵消区底纹
+  add(svg,"rect",{x:X(-outT),y:TOP-22,width:X(0)-X(-outT),height:96,fill:"#f1f3f6"});
+  add(svg,"line",{x1:X(0),y1:TOP-28,x2:X(0),y2:TOP+78,stroke:"#cfd6de","stroke-dasharray":"4 4"});
+  add(svg,"text",{x:X(0),y:TOP+92,"text-anchor":"middle","font-size":10.5,fill:"#8b98a6"},"0");
+  add(svg,"text",{x:X(-outT),y:TOP-30,"font-size":10.5,fill:"#8b98a6"},"−总流出");
+  // 流入
+  var c=-outT;
+  ins.forEach(function(it,i){
+    var x1=X(c),x2=X(c+it[1]);
+    add(svg,"rect",{x:x1,y:TOP-18,width:Math.max(x2-x1,0.6),height:34,fill:CIN[act][i%CIN[act].length]});
+    if(x2-x1>54)add(svg,"text",{x:(x1+x2)/2,y:TOP+2,"text-anchor":"middle","font-size":11,fill:"#fff","font-weight":"600"},it[1].toFixed(2));
+    c+=it[1];
+  });
+  // 流出
+  c=-outT;
+  outs.forEach(function(it,i){
+    var x1=X(c),x2=X(c+it[1]);
+    add(svg,"rect",{x:x1,y:TOP+22,width:Math.max(x2-x1,0.6),height:34,fill:COUT[act][i%COUT[act].length]});
+    if(x2-x1>54)add(svg,"text",{x:(x1+x2)/2,y:TOP+42,"text-anchor":"middle","font-size":11,fill:"#fff","font-weight":"600"},it[1].toFixed(2));
+    c+=it[1];
+  });
+  // 净额括号
+  var xn=X(net);
+  add(svg,"path",{d:"M"+X(0)+","+(TOP+60)+" L"+X(0)+","+(TOP+70)+" L"+xn+","+(TOP+70)+" L"+xn+","+(TOP+60),stroke:color,"stroke-width":1.5,fill:"none"});
+  add(svg,"text",{x:(X(0)+xn)/2,y:TOP+86,"text-anchor":"middle","font-size":12,"font-weight":"700",fill:color},"净额 "+(net>=0?"+":"")+net.toFixed(2));
+  add(svg,"text",{x:L-6,y:TOP+2,"text-anchor":"end","font-size":10.5,fill:"#5f6a77"},"流入");
+  add(svg,"text",{x:L-6,y:TOP+42,"text-anchor":"end","font-size":10.5,fill:"#5f6a77"},"流出");
+}
+function trend(host,act,color){
+  var vals=QQ.map(function(q){return D.data[q][act].net/10000;});
+  var mx=Math.max.apply(null,vals.map(Math.abs).concat([0.5]));
+  var W=430,H=230,L=8,R=420,T=26,B=186,n=vals.length,slot=(R-L)/n,bw=Math.min(30,slot*0.55),zero=B;
+  var svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 "+W+" "+H);host.appendChild(svg);
+  add(svg,"line",{x1:L,y1:zero,x2:R,y2:zero,stroke:"#cfd6de"});
+  vals.forEach(function(v,i){
+    var h=Math.abs(v)/mx*(B-T);
+    var y=(v>=0?zero-h:zero);
+    add(svg,"rect",{x:L+slot*i+(slot-bw)/2,y:y,width:bw,height:Math.max(h,1),rx:2,
+      fill:(v>=0?color:"#b8422f"),opacity:(i===QI?1:0.45)});
+    if(i===QI)add(svg,"text",{x:L+slot*i+slot/2,y:(v>=0?y-6:y+h+13),"text-anchor":"middle","font-size":10.5,"font-weight":"700",fill:(v>=0?color:"#b8422f")},v.toFixed(2));
+  });
+  add(svg,"text",{x:L+2,y:16,"font-size":10.5,fill:"#8b98a6"},"近 "+n+" 期净额（亿元，点划线为 0）");
+  add(svg,"text",{x:R,y:16,"text-anchor":"end","font-size":10.5,fill:"#8b98a6"},QQ[0]+" → "+QQ[n-1]);
+}
+function tables(r,act,color){
+  var inT=r.inT/10000,outT=r.outT/10000;
+  function tb(title,list,tot,isIn){
+    var h='<table><thead><tr><th class="l">'+title+'</th><th>金额</th><th>占比</th></tr></thead><tbody>';
+    list.forEach(function(it){
+      var v=it.v/10000;
+      h+='<tr><td class="l"><span class="chip" style="background:'+it.c+'"></span>'+it.n+'</td><td>'+v.toFixed(2)+'</td><td>'+(tot?(v/tot*100).toFixed(0):"—")+'%</td></tr>';
+    });
+    h+='<tr class="sum"><td class="l">合计</td><td>'+tot.toFixed(2)+'</td><td>100%</td></tr></tbody></table>';
+    return h;
+  }
+  r.ins.forEach(function(it,i){it.c=CIN[act][i%CIN[act].length];});
+  r.outs.forEach(function(it,i){it.c=COUT[act][i%COUT[act].length];});
+  return '<div class="two">'+tb("流入构成",r.ins,inT,1)+tb("流出构成",r.outs,outT,0)+'</div>';
+}
+function draw(){
+  var q=QQ[QI];
+  document.getElementById("q").textContent=q;
+  document.getElementById("qd").textContent="单季 · "+(UNI?"统一标尺":"自适应标尺");
+  document.getElementById("sl").value=QI;
+  var host=document.getElementById("blocks");host.innerHTML="";
+  ACTS.forEach(function(a){
+    var r=D.data[q][a[0]],net=r.net/10000;
+    var div=document.createElement("div");div.className="blk";
+    div.innerHTML='<div class="bh"><span class="t">'+a[1]+'</span>'+
+      '<span class="n" style="color:'+(net>=0?"#1b4f8a":"#b8422f")+'">'+(net>=0?"+":"")+net.toFixed(2)+' 亿</span>'+
+      '<span class="d">流入 '+fmt(r.inT)+' · 流出 '+fmt(r.outT)+' · 抵消 '+(Math.min(r.inT,r.outT)/10000).toFixed(2)+'</span></div>'+
+      '<div class="body"><div class="chartwrap" id="c_'+a[0]+'"></div><div class="trendwrap" id="t_'+a[0]+'"></div></div>'+
+      tables(r,a[0],a[2]);
+    host.appendChild(div);
+    bar(document.getElementById("c_"+a[0]),q,a[0],a[2]);
+    trend(document.getElementById("t_"+a[0]),a[0],a[2]);
+  });
+  document.getElementById("note").innerHTML="<b>"+q+"</b>：坐标 X(v)=L+(v+总流出)/span×宽；两条都从 −总流出 起步，重叠段即抵消，0 右侧露出的是净额。标尺：自适应＝每行各用一把尺（行内比例真实，但三行长短不可比）；统一标尺＝三行共用一把尺。单季＝本期累计−上期累计（Q1 即累计本身），合并现金流量表，缺项并入「其他」。";
+}
+var sl=document.getElementById("sl");
+sl.max=QQ.length-1;sl.value=QI;
+document.getElementById("ticks").innerHTML=QQ.map(function(q,i){return "<span>"+(i%2===0||i===QQ.length-1?q:"")+"</span>";}).join("");
+sl.oninput=function(){QI=+this.value;draw();};
+document.getElementById("play").onclick=function(){
+  var b=this;
+  if(timer){clearInterval(timer);timer=null;b.classList.remove("on");b.textContent="▶ 播放";return;}
+  b.classList.add("on");b.textContent="⏸ 暂停";QI=0;draw();
+  timer=setInterval(function(){
+    if(QI>=QQ.length-1){clearInterval(timer);timer=null;b.classList.remove("on");b.textContent="▶ 播放";return;}
+    QI++;draw();
+  },1200);
+};
+document.getElementById("scA").onclick=function(){UNI=false;this.classList.add("on");document.getElementById("scU").classList.remove("on");draw();};
+document.getElementById("scU").onclick=function(){UNI=true;this.classList.add("on");document.getElementById("scA").classList.remove("on");draw();};
+draw();
+</script>
+</body></html>

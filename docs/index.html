@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cn-fin-charts · A 股三张报表可视化</title>
+<style>
+:root{--ink:#16202e;--ink2:#4d5b6b;--ink3:#5f6a77;--line:#e3e7ec;--bg:#f6f5f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:56px 22px 80px}
+h1{font-size:30px;margin:0 0 8px;letter-spacing:-.5px}
+.lead{color:var(--ink2);font-size:15.5px;margin:0 0 34px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px;display:flex;gap:14px;align-items:flex-start;text-decoration:none;color:inherit;transition:.15s}
+.card:hover{border-color:#cfd6de;transform:translateY(-1px)}
+.card .ic{font-size:22px;line-height:1.2}
+.card h3{margin:0 0 3px;font-size:15.5px}
+.card p{margin:0;color:var(--ink3);font-size:13px}
+.code{background:#16202e;color:#e6edf3;border-radius:10px;padding:14px 16px;font:12.5px/1.9 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+.tag{display:inline-block;font-size:11.5px;color:var(--ink3);border:1px solid var(--line);border-radius:999px;padding:2px 9px;margin-right:6px}
+footer{margin-top:40px;color:var(--ink3);font-size:12.5px}
+a{color:#1b4f8a}
+</style></head><body><div class="wrap">
+  <h1>cn-fin-charts</h1>
+  <p class="lead">把 A 股公司的三张报表做成<strong>可交互的单文件 HTML</strong>。几何由库保证：流带宽度＝金额、抵消条同起点、色块块长＝变化率。</p>
+
+  <a class="card" href="cashflow-demo.html">
+    <span class="ic">💧</span>
+    <div><h3>现金流三合一 · 在线 Demo</h3>
+    <p>三类活动各一块：左抵消条 / 右近 8 期净额柱 / 下 流入-流出 明细（带色块）。合成数据。</p></div>
+  </a>
+
+  <div class="code">pip install cn-fin-charts
+
+fincharts build-data ./财务数据 -o bundle.json
+fincharts make-spec cashflow bundle.json -o cf.json
+fincharts render cf.json -o 现金流.html
+fincharts check cf.json          # 守恒 + 尺子测试</div>
+
+  <p style="margin-top:26px">
+    <span class="tag">MIT</span><span class="tag">零外链</span><span class="tag">Python 3.9+</span>
+  </p>
+
+  <footer>
+    源码：<a href="https://github.com/zhongliang-github/cn-fin-charts">github.com/zhongliang-github/cn-fin-charts</a><br>
+    v0.1 已支持：现金流三合一 · spec 校验 · CLI 全链路；利润桥 / 资产负债色块 / 报表矩阵规划中。
+  </footer>
+</div></body></html>
