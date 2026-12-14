@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cn-fin-charts"
+version = "0.1.0"
+description = "A 股三张报表可视化：利润桥 / 现金流三合一 / 资产负债色块图 / 报表矩阵，输出单文件 HTML"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [{ name = "liang" }]
+keywords = ["finance", "china", "a-share", "charts", "sankey", "svg", "report"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Office/Business :: Financial :: Accounting",
+]
+
+[project.scripts]
+fincharts = "fincharts.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
