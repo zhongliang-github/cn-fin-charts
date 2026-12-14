@@ -1,6 +1,13 @@
 # cn-fin-charts
 
+[![CI](https://github.com/zhongliang-github/cn-fin-charts/actions/workflows/ci.yml/badge.svg)](https://github.com/zhongliang-github/cn-fin-charts/actions/workflows/ci.yml)
+[![Pages](https://img.shields.io/badge/demo-online-brightgreen)](https://zhongliang-github.github.io/cn-fin-charts/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.9%2B-blue)](pyproject.toml)
+
 > 把 A 股公司的三张报表做成**可交互的单文件 HTML**：利润桥（桑基）、现金流三合一、资产负债色块图、报表矩阵。
+
+🌐 **在线 Demo**：<https://zhongliang-github.github.io/cn-fin-charts/>
 
 [English](#english) | 中文
 
