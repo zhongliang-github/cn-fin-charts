@@ -90,16 +90,20 @@ function bar(host,q,act,color){
   var c=-outT;
   ins.forEach(function(it,i){
     var x1=X(c),x2=X(c+it[1]);
-    add(svg,"rect",{x:x1,y:TOP-18,width:Math.max(x2-x1,0.6),height:34,fill:CIN[act][i%CIN[act].length]});
-    if(x2-x1>54)add(svg,"text",{x:(x1+x2)/2,y:TOP+2,"text-anchor":"middle","font-size":11,fill:"#fff","font-weight":"600"},it[1].toFixed(2));
+    var xa=Math.min(x1,x2),w=Math.max(Math.abs(x2-x1),0.6),neg=it[1]<0;
+    add(svg,"rect",{x:xa,y:TOP-18,width:w,height:34,fill:CIN[act][i%CIN[act].length],opacity:neg?0.55:1});
+    if(w>54&&!neg)add(svg,"text",{x:(x1+x2)/2,y:TOP+2,"text-anchor":"middle","font-size":11,fill:"#fff","font-weight":"600"},it[1].toFixed(2));
+    if(neg&&w>12)add(svg,"text",{x:xa+w/2,y:TOP+2,"text-anchor":"middle","font-size":10,fill:"#16202e"},it[1].toFixed(2));
     c+=it[1];
   });
   // 流出
   c=-outT;
   outs.forEach(function(it,i){
     var x1=X(c),x2=X(c+it[1]);
-    add(svg,"rect",{x:x1,y:TOP+22,width:Math.max(x2-x1,0.6),height:34,fill:COUT[act][i%COUT[act].length]});
-    if(x2-x1>54)add(svg,"text",{x:(x1+x2)/2,y:TOP+42,"text-anchor":"middle","font-size":11,fill:"#fff","font-weight":"600"},it[1].toFixed(2));
+    var xa=Math.min(x1,x2),w=Math.max(Math.abs(x2-x1),0.6),neg=it[1]<0;
+    add(svg,"rect",{x:xa,y:TOP+22,width:w,height:34,fill:COUT[act][i%COUT[act].length],opacity:neg?0.55:1});
+    if(w>54&&!neg)add(svg,"text",{x:(x1+x2)/2,y:TOP+42,"text-anchor":"middle","font-size":11,fill:"#fff","font-weight":"600"},it[1].toFixed(2));
+    if(neg&&w>12)add(svg,"text",{x:xa+w/2,y:TOP+42,"text-anchor":"middle","font-size":10,fill:"#16202e"},it[1].toFixed(2));
     c+=it[1];
   });
   // 净额括号

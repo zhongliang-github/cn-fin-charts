@@ -101,6 +101,10 @@ def _load(path: str):
         if all(v is None for v in vals):
             continue
         data.setdefault(name, vals)
+    # 期次顺序归一：_single 假设 i+1 是上一期，因此内部统一「新→旧」
+    if per and per[0] < per[-1]:
+        per = per[::-1]
+        data = {k: v[::-1] for k, v in data.items()}
     return per, data
 
 
@@ -175,15 +179,15 @@ def _cashflow_view(single: dict, periods: list) -> dict:
             outs = [{"n": n, "v": v} for n, v in outs if v is not None]
             if inT is not None:
                 rest = inT - sum(x["v"] for x in ins)
-                if rest > 1:
+                if abs(rest) > 1:      # 残差可正可负（个别明细在单季差分后为负）
                     ins.append({"n": "其他流入", "v": rest})
             if outT is not None:
                 rest = outT - sum(x["v"] for x in outs)
-                if rest > 1:
+                if abs(rest) > 1:
                     outs.append({"n": "其他流出", "v": rest})
             rec[k] = {"ins": ins, "outs": outs, "inT": inT, "outT": outT, "net": net}
         if rec["op"]["net"] is None:
             continue
         quarters.append(q)
         data[q] = rec
-    return {"quarters": quarters[::-1][::-1], "data": data}
+    return {"quarters": quarters, "data": data}

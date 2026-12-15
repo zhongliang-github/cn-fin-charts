@@ -28,11 +28,19 @@ a{color:#1b4f8a}
     <p>三类活动各一块：左抵消条 / 右近 8 期净额柱 / 下 流入-流出 明细（带色块）。合成数据。</p></div>
   </a>
 
+  <a class="card" href="balance-demo.html">
+    <span class="ic">🧱</span>
+    <div><h3>资产负债色块图 · 在线 Demo</h3>
+    <p>块高＝占总资产比、块长＝变化率；0 刻度在资产侧 1/4、负债权益侧 3/4。合成数据。</p></div>
+  </a>
+
   <div class="code">pip install cn-fin-charts
 
 fincharts build-data ./财务数据 -o bundle.json
 fincharts make-spec cashflow bundle.json -o cf.json
+fincharts make-spec balance  bundle.json -o bs.json
 fincharts render cf.json -o 现金流.html
+fincharts render bs.json -o 资产负债表.html
 fincharts check cf.json          # 守恒 + 尺子测试</div>
 
   <p style="margin-top:26px">

@@ -39,25 +39,28 @@ pip install -e ".[dev]"
 fincharts build-data ./财务数据 -o bundle.json
 
 # 2) 数据包 → spec（也可手写/由 AI 生成）
-fincharts make-spec cashflow bundle.json -o spec.json --title "航宇科技 · 现金流量表"
+fincharts make-spec cashflow bundle.json -o cf.json --title "航宇科技 · 现金流量表"
+fincharts make-spec balance  bundle.json -o bs.json --title "航宇科技 · 资产负债结构"
 
 # 3) spec → 单文件 HTML（零外链，双击可开）
-fincharts render spec.json -o 现金流.html
+fincharts render cf.json -o 现金流.html
+fincharts render bs.json -o 资产负债表.html
+fincharts check  bs.json          # spec 校验：两侧合计 = 总资产
 ```
 
 ## 四张图
 
-| type | 图 | 关键几何 |
-|---|---|---|
-| `sankey` | 利润桥 | 流带宽度＝金额；每列合计＝上游流入 |
-| `cashflow` | 现金流三合一 | 流入流出同起点（−总流出），重叠即抵消 |
-| `balance` | 资产负债色块图 | 块高＝占比、块长＝变化率、0 刻度 1/4 与 3/4 |
-| `matrix` | 报表矩阵 | 全科目 × 金额/同比/环比/占比 |
+| type | 图 | 关键几何 | 状态 |
+|---|---|---|---|
+| `cashflow` | 现金流三合一 | 流入流出同起点（−总流出），重叠即抵消 | ✅ v0.1 |
+| `balance` | 资产负债色块图 | 块高＝占比、块长＝变化率、0 刻度 1/4 与 3/4 | ✅ v0.2 |
+| `sankey` | 利润桥 | 流带宽度＝金额；每列合计＝上游流入 | 🚧 计划中 |
+| `matrix` | 报表矩阵 | 全科目 × 金额/同比/环比/占比 | 🚧 计划中 |
 
 ## 自检
 
 ```bash
-fincharts check spec.json     # 几何断言：守恒、带宽比、双柱等高、时间轴方向
+fincharts check spec.json     # spec 校验：守恒/分项合计/两侧合计（渲染后的几何尺子测试待接入）
 pytest                        # 库自身测试
 ```
 
