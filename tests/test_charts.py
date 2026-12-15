@@ -49,6 +49,8 @@ def test_balance_render_and_check():
     assert "测试公司 · 资产负债结构" in html
     assert "__DATA__" not in html and "__FOOTER__" not in html
     assert '"recs"' in html and len(html) > 5000
+    assert "xianhui_" not in html, "不应残留写死的旧页面导航链接"
+    assert "function fit()" in html, "应带响应式宽度计算（平板竖屏按容器宽重算几何）"
 
 
 def test_balance_validate_rejects_unbalanced():
