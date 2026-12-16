@@ -28,7 +28,9 @@ input[type=range]{width:100%;accent-color:#1b4f8a}
 .bh .d{font-size:12px;color:var(--ink3)}
 .chartwrap{overflow:hidden}
 svg{width:100%;height:auto;display:block}
-.body{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;align-items:start}
+.body{display:block}
+.low{display:grid;grid-template-columns:minmax(230px,.85fr) minmax(0,1.7fr);gap:18px;align-items:start;margin-top:12px}
+.low .two{margin-top:0}
 .trendwrap{overflow:hidden}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
 .row .chip{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:7px;vertical-align:-1px}
@@ -39,7 +41,7 @@ th{color:var(--ink3);font-weight:600;font-size:11.5px}
 td.l,th.l{text-align:left}
 tr.sum td{font-weight:700;border-top:1px solid var(--line2)}
 .note{font-size:12px;color:var(--ink3);margin-top:10px;line-height:1.75;border-top:1px solid var(--line);padding-top:9px}
-@media (max-width:900px){.chartwrap{overflow-x:auto}.chartwrap svg{min-width:900px}.two{grid-template-columns:1fr}}
+@media (max-width:900px){.chartwrap{overflow-x:auto}.chartwrap svg{min-width:900px}.two{grid-template-columns:1fr}.low{grid-template-columns:1fr}}
 </style></head><body>
 <div class="wrap">
   <h1>示例公司（DEMO）· 现金流量表</h1>
@@ -77,37 +79,41 @@ function bar(host,q,act,color){
   var ins=r.ins.map(function(x){return [x.n,x.v/10000];});
   var outs=r.outs.map(function(x){return [x.n,x.v/10000];});
   var inT=r.inT/10000,outT=r.outT/10000,net=r.net/10000;
-  var W=1060,L=54,R=1010,TOP=64;
-  var span=UNI?Math.max(GMAX*2.4,inT+outT*1.12):(Math.max(inT,Math.max(net,0))+outT*1.12);
+  var W=1060,L=54,R=1010,TOP=70;
+  var span=Math.max(UNI?GMAX:Math.max(inT,outT),0.01)*1.15;   // 实际跨度＝max(入,出)，留 15% 右边距
   var X=function(v){return L+(v+outT)/span*(R-L);};
-  var svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 "+W+" 200");host.appendChild(svg);
+  var svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 "+W+" 190");host.appendChild(svg);
   // 抵消区底纹
-  add(svg,"rect",{x:X(-outT),y:TOP-22,width:X(0)-X(-outT),height:96,fill:"#f1f3f6"});
-  add(svg,"line",{x1:X(0),y1:TOP-28,x2:X(0),y2:TOP+78,stroke:"#cfd6de","stroke-dasharray":"4 4"});
-  add(svg,"text",{x:X(0),y:TOP+92,"text-anchor":"middle","font-size":10.5,fill:"#8b98a6"},"0");
-  add(svg,"text",{x:X(-outT),y:TOP-30,"font-size":10.5,fill:"#8b98a6"},"−总流出");
+  add(svg,"rect",{x:X(-outT),y:TOP-28,width:X(0)-X(-outT),height:104,fill:"#f1f3f6"});
+  add(svg,"line",{x1:X(0),y1:TOP-30,x2:X(0),y2:TOP+80,stroke:"#cfd6de","stroke-dasharray":"4 4"});
+  add(svg,"text",{x:X(0),y:TOP+96,"text-anchor":"middle","font-size":10.5,fill:"#8b98a6"},"0");
+  add(svg,"text",{x:X(-outT),y:TOP-36,"font-size":10.5,fill:"#8b98a6"},"−总流出");
   // 流入
   var c=-outT;
   ins.forEach(function(it,i){
     var x1=X(c),x2=X(c+it[1]);
-    add(svg,"rect",{x:x1,y:TOP-18,width:Math.max(x2-x1,0.6),height:34,fill:CIN[act][i%CIN[act].length]});
-    if(x2-x1>54)add(svg,"text",{x:(x1+x2)/2,y:TOP+2,"text-anchor":"middle","font-size":11,fill:"#fff","font-weight":"600"},it[1].toFixed(2));
+    var xa=Math.min(x1,x2),w=Math.max(Math.abs(x2-x1),0.6),neg=it[1]<0;
+    add(svg,"rect",{x:xa,y:TOP-24,width:w,height:42,fill:CIN[act][i%CIN[act].length],opacity:neg?0.55:1});
+    if(w>54&&!neg)add(svg,"text",{x:(x1+x2)/2,y:TOP+2,"text-anchor":"middle","font-size":11,fill:"#fff","font-weight":"600"},it[1].toFixed(2));
+    if(neg&&w>12)add(svg,"text",{x:xa+w/2,y:TOP+2,"text-anchor":"middle","font-size":10,fill:"#16202e"},it[1].toFixed(2));
     c+=it[1];
   });
   // 流出
   c=-outT;
   outs.forEach(function(it,i){
     var x1=X(c),x2=X(c+it[1]);
-    add(svg,"rect",{x:x1,y:TOP+22,width:Math.max(x2-x1,0.6),height:34,fill:COUT[act][i%COUT[act].length]});
-    if(x2-x1>54)add(svg,"text",{x:(x1+x2)/2,y:TOP+42,"text-anchor":"middle","font-size":11,fill:"#fff","font-weight":"600"},it[1].toFixed(2));
+    var xa=Math.min(x1,x2),w=Math.max(Math.abs(x2-x1),0.6),neg=it[1]<0;
+    add(svg,"rect",{x:xa,y:TOP+26,width:w,height:42,fill:COUT[act][i%COUT[act].length],opacity:neg?0.55:1});
+    if(w>54&&!neg)add(svg,"text",{x:(x1+x2)/2,y:TOP+52,"text-anchor":"middle","font-size":11,fill:"#fff","font-weight":"600"},it[1].toFixed(2));
+    if(neg&&w>12)add(svg,"text",{x:xa+w/2,y:TOP+52,"text-anchor":"middle","font-size":10,fill:"#16202e"},it[1].toFixed(2));
     c+=it[1];
   });
   // 净额括号
   var xn=X(net);
-  add(svg,"path",{d:"M"+X(0)+","+(TOP+60)+" L"+X(0)+","+(TOP+70)+" L"+xn+","+(TOP+70)+" L"+xn+","+(TOP+60),stroke:color,"stroke-width":1.5,fill:"none"});
-  add(svg,"text",{x:(X(0)+xn)/2,y:TOP+86,"text-anchor":"middle","font-size":12,"font-weight":"700",fill:color},"净额 "+(net>=0?"+":"")+net.toFixed(2));
+  add(svg,"path",{d:"M"+X(0)+","+(TOP+74)+" L"+X(0)+","+(TOP+84)+" L"+xn+","+(TOP+84)+" L"+xn+","+(TOP+74),stroke:color,"stroke-width":1.5,fill:"none"});
+  add(svg,"text",{x:(X(0)+xn)/2,y:TOP+102,"text-anchor":"middle","font-size":12,"font-weight":"700",fill:color},"净额 "+(net>=0?"+":"")+net.toFixed(2));
   add(svg,"text",{x:L-6,y:TOP+2,"text-anchor":"end","font-size":10.5,fill:"#5f6a77"},"流入");
-  add(svg,"text",{x:L-6,y:TOP+42,"text-anchor":"end","font-size":10.5,fill:"#5f6a77"},"流出");
+  add(svg,"text",{x:L-6,y:TOP+52,"text-anchor":"end","font-size":10.5,fill:"#5f6a77"},"流出");
 }
 function trend(host,act,color){
   var vals=QQ.map(function(q){return D.data[q][act].net/10000;});
@@ -152,8 +158,8 @@ function draw(){
     div.innerHTML='<div class="bh"><span class="t">'+a[1]+'</span>'+
       '<span class="n" style="color:'+(net>=0?"#1b4f8a":"#b8422f")+'">'+(net>=0?"+":"")+net.toFixed(2)+' 亿</span>'+
       '<span class="d">流入 '+fmt(r.inT)+' · 流出 '+fmt(r.outT)+' · 抵消 '+(Math.min(r.inT,r.outT)/10000).toFixed(2)+'</span></div>'+
-      '<div class="body"><div class="chartwrap" id="c_'+a[0]+'"></div><div class="trendwrap" id="t_'+a[0]+'"></div></div>'+
-      tables(r,a[0],a[2]);
+      '<div class="chartwrap" id="c_'+a[0]+'"></div>'+
+      '<div class="low"><div class="trendwrap" id="t_'+a[0]+'"></div>'+tables(r,a[0],a[2])+'</div>';
     host.appendChild(div);
     bar(document.getElementById("c_"+a[0]),q,a[0],a[2]);
     trend(document.getElementById("t_"+a[0]),a[0],a[2]);
